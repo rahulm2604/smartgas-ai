@@ -89,7 +89,7 @@ export const Login: React.FC = () => {
                   : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
               }`}>
                 {serverOnline ? <Wifi className="w-3 h-3 text-emerald-400" /> : <WifiOff className="w-3 h-3 text-amber-400" />}
-                <span>{serverOnline ? 'Backend Online (Port 5000)' : 'Offline (Demo Mode Active)'}</span>
+                <span>{serverOnline ? 'Backend Online' : 'Offline (Demo Mode Active)'}</span>
               </div>
             )}
           </div>

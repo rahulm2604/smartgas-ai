@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: smartgas-ai-backend
+    runtime: node
+    plan: starter
+    branch: main
+    rootDir: server
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: smartgas-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/smartgas.db
+      - key: ALLOWED_ORIGINS
+        sync: false

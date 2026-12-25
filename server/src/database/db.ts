@@ -6,26 +6,37 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Database path in workspace root /database/smartgas.db
-const dbDir = path.resolve(__dirname, '../../../database');
+// Database path: uses DB_PATH env var (e.g. Render persistent disk /var/data/smartgas.db)
+// or defaults to workspace root /database/smartgas.db for local development.
+const defaultDbPath = path.resolve(__dirname, '../../../database/smartgas.db');
+const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : defaultDbPath;
+const dbDir = path.dirname(dbPath);
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
-const dbPath = path.join(dbDir, 'smartgas.db');
 
 let rawDb: SqlJsDatabase;
 let saveDebounceTimer: NodeJS.Timeout | null = null;
 
+export function flushDatabase() {
+  if (saveDebounceTimer) {
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = null;
+  }
+  if (!rawDb) return;
+  try {
+    const data = rawDb.export();
+    const buffer = Buffer.from(data);
+    fs.writeFileSync(dbPath, buffer);
+  } catch (err) {
+    console.error('Error saving SQLite database to disk:', err);
+  }
+}
+
 function scheduleSave() {
   if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
   saveDebounceTimer = setTimeout(() => {
-    try {
-      const data = rawDb.export();
-      const buffer = Buffer.from(data);
-      fs.writeFileSync(dbPath, buffer);
-    } catch (err) {
-      console.error('Error saving SQLite database to disk:', err);
-    }
+    flushDatabase();
   }, 1000);
 }
 

@@ -1,6 +1,9 @@
 import { SensorReading, AlertItem, SystemSettings, User } from '../types';
 
-const BASE_URL = '/api';
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const BASE_URL = rawApiBase
+  ? (rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase}/api`)
+  : '/api';
 
 /**
  * Safely parse response body as JSON without throwing unhandled syntax errors.
@@ -32,7 +35,7 @@ async function parseResponseBody<T = any>(res: Response, fallbackError = 'Reques
     // 2. If proxy error or gateway timeout / connection refused (e.g. status 500, 502, 503, 504)
     if (res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
       throw new Error(
-        'SmartGas backend server is not responding (Port 5000). Please ensure the backend server is running.'
+        'SmartGas backend server is not responding. Please ensure the backend service is online.'
       );
     }
 
@@ -75,7 +78,7 @@ async function safeFetch<T = any>(
     }
     // Network / connection drop error
     throw new Error(
-      'Unable to connect to SmartGas server. Please check your network or ensure the server is running on port 5000.'
+      'Unable to connect to SmartGas server. Please check your network or backend service configuration.'
     );
   }
 }
@@ -83,7 +86,7 @@ async function safeFetch<T = any>(
 export const api = {
   async checkHealth(): Promise<{ online: boolean; message?: string }> {
     try {
-      const res = await fetch(`${BASE_URL}/status`, { method: 'GET', signal: AbortSignal.timeout(2000) });
+      const res = await fetch(`${BASE_URL}/status`, { method: 'GET', signal: AbortSignal.timeout(8000) });
       if (res.ok) {
         return { online: true };
       }
