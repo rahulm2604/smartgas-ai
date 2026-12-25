@@ -1,0 +1,78 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Server (Node.js / tsx)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "watch", "src/server.ts"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "NODE_ENV": "development",
+        "PORT": "5000"
+      }
+    },
+    {
+      "name": "Debug Server (Compiled dist/server.js)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/server",
+      "program": "${workspaceFolder}/server/dist/server.js",
+      "preLaunchTask": "build:server",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "5000"
+      }
+    },
+    {
+      "name": "Launch Chrome (Client http://localhost:5173)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/client/src",
+      "sourceMaps": true
+    },
+    {
+      "name": "Launch Edge (Client http://localhost:5173)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/client/src",
+      "sourceMaps": true
+    },
+    {
+      "name": "Attach to Server (Port 9229)",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Full Stack: Server + Client (Chrome)",
+      "configurations": [
+        "Debug Server (Node.js / tsx)",
+        "Launch Chrome (Client http://localhost:5173)"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "🚀 Full Stack: Server + Client (Edge)",
+      "configurations": [
+        "Debug Server (Node.js / tsx)",
+        "Launch Edge (Client http://localhost:5173)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
